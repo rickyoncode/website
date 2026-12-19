@@ -12,17 +12,20 @@ bundles. There is no source code, no `package.json`, no build step and no depend
 was generated elsewhere with [Vike](https://vike.dev) + React (SSR prerender, client-side routing)
 and the `dist` output was committed as is.
 
-**Exception: the home page (`/`) is not Vike.** `index.html` is a hand-written static page (plain
-HTML + `assets/home.css`, no React, no JavaScript besides Google Tag Manager). Edit it directly; there
-is no JS bundle to keep in sync. Every other page is still the Vike build described below.
+**Exception: the home page (`/`) and the three "Qué revisar antes de…" articles are not Vike.**
+`index.html` and `blog/que-revisar-antes-de-*/index.html` are hand-written static pages (plain HTML +
+`assets/home.css`, no React, no JavaScript besides Google Tag Manager). Edit them directly; there is
+no JS bundle to keep in sync and nothing to register in `entry-server-routing.*.js`. Every other page
+is still the Vike build described below.
 
 ## Layout
 
 ```
 index.html                      Home page (/), hand-written static HTML (not Vike)
-assets/home.css                 Home page stylesheet (only used by index.html)
+assets/home.css                 Stylesheet of the static pages (home and the static articles)
 article/index.html              /article (placeholder article template, title "Article title")
-blog/<slug>/index.html          Blog posts (/blog/<slug>)
+blog/<slug>/index.html          Blog posts (/blog/<slug>); the que-revisar-antes-de-* ones are static
+                                pages linked from the home, the other two are Vike pages
 credits/index.html              /credits
 style-guide/index.html          /style-guide
 assets/                         Images, SVGs and the font, file names end in a content hash
@@ -56,7 +59,9 @@ and checking the affected pages in a browser, including the browser console (hyd
 there). A quick smoke check:
 
 ```sh
-for p in / /credits/ /style-guide/ /article/ /blog/hosting-multiple-projects-for-freenlancers/ /blog/mi-primera-clase-de-robotica-para-ninos/; do
+for p in / /credits/ /style-guide/ /article/ /blog/hosting-multiple-projects-for-freenlancers/ /blog/mi-primera-clase-de-robotica-para-ninos/ \
+  /blog/que-revisar-antes-de-instalar-una-app-en-shopify/ /blog/que-revisar-antes-de-cambiar-de-courier/ \
+  /blog/que-revisar-antes-de-contratar-un-desarrollo-en-shopify/; do
   curl -s -o /dev/null -w "%{http_code} $p\n" "http://127.0.0.1:4173$p"
 done
 ```
@@ -93,7 +98,10 @@ Branches: task branches are cut from `dev` and merged through PRs; `main` is wha
   `entry-server-routing.*.js` and from the chunks. If you add or replace an asset, update every
   reference (`grep -r '<old-name>' .`) and make sure nothing points to a missing file.
 - **Keep HTML and JS in sync** (see "How a page is rendered").
-- **Adding a page** (e.g. a blog post) means: a new `<route>/index.html`, a new
+- **Adding a static article** (like the "Qué revisar antes de…" ones): copy one of
+  `blog/que-revisar-antes-de-*/index.html`, update its `title`, `description`, `og:*`, canonical and
+  JSON-LD, and link it from the home if it belongs there. No JS changes.
+- **Adding a Vike page** means: a new `<route>/index.html`, a new
   `assets/entries/pages_<route>.*.js`, and registering that bundle in
   `entry-server-routing.*.js`. Copy an existing blog post as the template. Previous posts were added
   this way (see commit `da06bac`).

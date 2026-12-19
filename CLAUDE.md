@@ -12,19 +12,25 @@ bundles. There is no source code, no `package.json`, no build step and no depend
 was generated elsewhere with [Vike](https://vike.dev) + React (SSR prerender, client-side routing)
 and the `dist` output was committed as is.
 
+**Exception: the home page (`/`) is not Vike.** `index.html` is a hand-written static page (plain
+HTML + `assets/home.css`, no React, no JavaScript besides Google Tag Manager). Edit it directly; there
+is no JS bundle to keep in sync. Every other page is still the Vike build described below.
+
 ## Layout
 
 ```
-index.html                      Home page (/)
+index.html                      Home page (/), hand-written static HTML (not Vike)
+assets/home.css                 Home page stylesheet (only used by index.html)
 article/index.html              /article (placeholder article template, title "Article title")
 blog/<slug>/index.html          Blog posts (/blog/<slug>)
 credits/index.html              /credits
 style-guide/index.html          /style-guide
 assets/                         Images, SVGs and the font, file names end in a content hash
-assets/entries/pages_*.js       One client bundle per page (page content, used for hydration)
+assets/entries/pages_*.js       One client bundle per Vike page (used for hydration); pages_index is
+                                now unused, the home no longer loads it
 assets/entries/entry-server-routing.*.js   Vike client router; lists every page bundle
 assets/chunks/chunk-*.js        Shared code: React, layout, header/footer, Calendly link
-assets/static/*.css             The single global stylesheet
+assets/static/*.css             Global stylesheet of the Vike pages
 CNAME                           Custom domain for GitHub Pages (rickyoncode.com) — do not change
 favicon.ico
 ```
@@ -57,20 +63,20 @@ done
 
 All must answer `200`.
 
-## How a page is rendered
+## How a page is rendered (Vike pages, everything except the home)
 
 1. The browser gets the prerendered `index.html` (full markup, SEO meta tags, JSON-LD, Google Tag
    Manager `GTM-MPL34FRB`, and a `<script id="vike_pageContext">` blob).
 2. The client loads `entry-server-routing.*.js`, which imports the page bundle in
    `assets/entries/pages_<page>.*.js` and shared code in `assets/chunks/`, then **hydrates** the page
    with React.
-3. Navigation between pages is client-side (Vike router); a full reload serves the folder's
-   `index.html`.
+3. The bundle uses Vike server routing, so following a link is a full page load that serves the
+   target folder's `index.html` (this is why links from the Vike pages to `/` reach the static home).
 
 Consequence: **visible content exists twice** — once in the page's `index.html` and once in its JS
 bundle (shared parts such as the header, footer and the Calendly booking link live in
 `assets/chunks/chunk-*.js`). If you change text or links in only the HTML, React overwrites it on
-hydration or after client-side navigation. Change both, with the same exact markup.
+hydration. Change both, with the same exact markup.
 
 ## Deployment
 
